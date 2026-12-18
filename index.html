@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>뽀모도로 & 백색소음 스튜디오</title>
+  <style>
+    :root {
+      --bg: #121417;
+      --card: #1b1f24;
+      --card-2: #242a31;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #f97316;
+      --accent-soft: rgba(249, 115, 22, 0.16);
+      --border: #2e353f;
+      --danger: #ef4444;
+      --shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    [data-theme="light"] {
+      --bg: #f4f6f8;
+      --card: #ffffff;
+      --card-2: #f1f5f9;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #ea580c;
+      --accent-soft: rgba(234, 88, 12, 0.12);
+      --border: #e2e8f0;
+      --shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      transition: background 0.25s, color 0.25s;
+      padding: 28px 16px 64px;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 22px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      font-size: 1.25rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .chip-btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-weight: 600;
+      transition: 0.2s;
+    }
+    .chip-btn:hover, .chip-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 780px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-title {
+      font-size: 1.02rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .mode-tabs {
+      display: flex;
+      gap: 8px;
+      background: var(--card-2);
+      padding: 6px;
+      border-radius: 14px;
+      margin-bottom: 22px;
+    }
+
+    .mode-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 10px 8px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: 0.2s;
+    }
+    .mode-btn.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .timer-display {
+      text-align: center;
+      font-size: clamp(3.6rem, 9vw, 5.2rem);
+      font-weight: 800;
+      letter-spacing: 2px;
+      font-variant-numeric: tabular-nums;
+      margin: 10px 0 20px;
+    }
+
+    .timer-controls {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 12px 34px;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.1s, opacity 0.2s;
+    }
+    .btn-primary:hover { opacity: 0.92; }
+    .btn-primary:active { transform: scale(0.97); }
+
+    .btn-secondary {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-secondary:hover { border-color: var(--accent); }
+
+    .durations {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      border-top: 1px solid var(--border);
+      padding-top: 18px;
+    }
+
+    .dur-box {
+      background: var(--card-2);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .dur-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .dur-ctrl {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .dur-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .dur-btn:hover { border-color: var(--accent); }
+
+    .dur-val {
+      font-size: 0.95rem;
+      font-weight: 700;
+      min-width: 34px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .stat-box {
+      background: var(--accent-soft);
+      border-radius: 12px;
+      padding: 14px;
+      text-align: center;
+    }
+
+    .stat-num {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .stat-label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .presets {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .preset-btn {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 10px 10px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .preset-btn:hover { border-color: var(--accent); }
+
+    .sound-item {
+      margin-bottom: 14px;
+    }
+
+    .sound-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .note {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 10px;
+      line-height: 1.5;
+    }
+
+    /* Toast */
+    .toast-wrap {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 999;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--accent);
+      box-shadow: var(--shadow);
+      padding: 12px 18px;
+      border-radius: 14px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.22s, transform 0.22s;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">🍅 뽀모도로 &amp; 백색소음</div>
+      <div class="header-actions">
+        <button class="chip-btn" id="notifyBtn">🔔 알림 허용</button>
+        <button class="chip-btn" id="themeToggle">☀️ 화이트모드</button>
+      </div>
+    </header>
+
+    <div class="grid">
+      <section class="card">
+        <div class="mode-tabs">
+          <button class="mode-btn active" data-mode="focus">집중</button>
+          <button class="mode-btn" data-mode="short">짧은 휴식</button>
+          <button class="mode-btn" data-mode="long">긴 휴식</button>
+        </div>
+
+        <div class="timer-display" id="timerDisplay">25:00</div>
+
+        <div class="timer-controls">
+          <button class="btn-primary" id="startPauseBtn">시작</button>
+          <button class="btn-secondary" id="resetBtn">초기화</button>
+        </div>
+
+        <div class="durations">
+          <div class="dur-box">
+            <div class="dur-label">집중 (분)</div>
+            <div class="dur-ctrl">
+              <button class="dur-btn" onclick="changeDuration('focus', -5)">-</button>
+              <span class="dur-val" id="dur-focus">25</span>
+              <button class="dur-btn" onclick="changeDuration('focus', 5)">+</button>
+            </div>
+          </div>
+          <div class="dur-box">
+            <div class="dur-label">짧은 휴식 (분)</div>
+            <div class="dur-ctrl">
+              <button class="dur-btn" onclick="changeDuration('short', -1)">-</button>
+              <span class="dur-val" id="dur-short">5</span>
+              <button class="dur-btn" onclick="changeDuration('short', 1)">+</button>
+            </div>
+          </div>
+          <div class="dur-box">
+            <div class="dur-label">긴 휴식 (분)</div>
+            <div class="dur-ctrl">
+              <button class="dur-btn" onclick="changeDuration('long', -5)">-</button>
+              <span class="dur-val" id="dur-long">15</span>
+              <button class="dur-btn" onclick="changeDuration('long', 5)">+</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="stats">
+          <div class="stat-box">
+            <div class="stat-num" id="statCount">0</div>
+            <div class="stat-label">오늘 완료한 뽀모도로</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num" id="statMinutes">0분</div>
+            <div class="stat-label">오늘 총 집중 시간</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-title">
+          <span>🎧 백색소음 믹서</span>
+          <button class="btn-secondary" style="padding:6px 12px; font-size:0.8rem;" id="muteAllBtn">모두 끄기</button>
+        </div>
+
+        <div class="presets">
+          <button class="preset-btn" onclick="applyPreset(0, 45, 65, 0)">🌧️ 비 오는 도서관</button>
+          <button class="preset-btn" onclick="applyPreset(70, 0, 20, 0)">🔥 장작불 캠핑</button>
+          <button class="preset-btn" onclick="applyPreset(0, 35, 0, 60)">✏️ 스터디 노트</button>
+          <button class="preset-btn" onclick="applyPreset(0, 60, 0, 0)">📚 조용한 도서관</button>
+        </div>
+
+        <div class="sound-item">
+          <div class="sound-head"><span>🔥 장작불</span><span id="val-fire">0%</span></div>
+          <input type="range" id="vol-fire" min="0" max="100" value="0" />
+        </div>
+        <div class="sound-item">
+          <div class="sound-head"><span>📚 도서관 백색소음</span><span id="val-library">0%</span></div>
+          <input type="range" id="vol-library" min="0" max="100" value="0" />
+        </div>
+        <div class="sound-item">
+          <div class="sound-head"><span>🌧️ 빗소리</span><span id="val-rain">0%</span></div>
+          <input type="range" id="vol-rain" min="0" max="100" value="0" />
+        </div>
+        <div class="sound-item">
+          <div class="sound-head"><span>✏️ 연필 소리</span><span id="val-pencil">0%</span></div>
+          <input type="range" id="vol-pencil" min="0" max="100" value="0" />
+        </div>
+
+        <div class="note">
+          단축키: <strong>Space</strong> 시작/일시정지 · <strong>R</strong> 초기화<br />
+          탭을 내려도 종료 시각(<code>endTime</code>) 기준으로 정확하게 계산됩니다.
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div class="toast-wrap" id="toastWrap"></div>
+
+  <script>
+    // --- Toast & Browser Notification ---
+    const toastWrap = document.getElementById('toastWrap');
+    const notifyBtn = document.getElementById('notifyBtn');
+
+    function showToast(message) {
+      const el = document.createElement('div');
+      el.className = 'toast';
+      el.textContent = message;
+      toastWrap.appendChild(el);
+      requestAnimationFrame(() => el.classList.add('show'));
+      setTimeout(() => {
+        el.classList.remove('show');
+        setTimeout(() => el.remove(), 250);
+      }, 4200);
+    }
+
+    function syncNotifyButton() {
+      if (!('Notification' in window)) {
+        notifyBtn.textContent = '🔕 미지원';
+        notifyBtn.disabled = true;
+        return;
+      }
+      if (Notification.permission === 'granted') {
+        notifyBtn.textContent = '🔔 알림 켜짐';
+        notifyBtn.classList.add('active');
+      } else if (Notification.permission === 'denied') {
+        notifyBtn.textContent = '🔕 알림 차단됨';
+      } else {
+        notifyBtn.textContent = '🔔 알림 허용';
+      }
+    }
+
+    notifyBtn.addEventListener('click', async () => {
+      if (!('Notification' in window)) return;
+      const perm = await Notification.requestPermission();
+      syncNotifyButton();
+      showToast(perm === 'granted' ? '브라우저 알림이 켜졌어요.' : '알림 권한이 허용되지 않았어요.');
+    });
+    syncNotifyButton();
+
+    function sendBrowserNotification(title, body) {
+      if ('Notification' in window && Notification.permission === 'granted') {
+        try {
+          new Notification(title, { body });
+        } catch (_) {}
+      }
+    }
+
+    // --- Theme ---
+    const themeToggle = document.getElementById('themeToggle');
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      themeToggle.textContent = theme === 'light' ? '🌙 다크모드' : '☀️ 화이트모드';
+      localStorage.setItem('pomo_theme', theme);
+    }
+    applyTheme(localStorage.getItem('pomo_theme') || 'dark');
+    themeToggle.addEventListener('click', () => {
+      const next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+      applyTheme(next);
+    });
+
+    // --- Durations & Stats (endTime drift-safe) ---
+    const todayKey = new Date().toISOString().slice(0, 10);
+    let durations = JSON.parse(localStorage.getItem('pomo_durations')) || { focus: 25, short: 5, long: 15 };
+    let stats = JSON.parse(localStorage.getItem('pomo_stats')) || {};
+    if (!stats[todayKey]) stats[todayKey] = { count: 0, minutes: 0 };
+
+    let currentMode = 'focus';
+    let remainingMs = durations.focus * 60 * 1000;
+    let endTime = null;
+    let tickId = null;
+
+    const timerDisplay = document.getElementById('timerDisplay');
+    const startPauseBtn = document.getElementById('startPauseBtn');
+    const resetBtn = document.getElementById('resetBtn');
+
+    function updateDurationUI() {
+      document.getElementById('dur-focus').textContent = durations.focus;
+      document.getElementById('dur-short').textContent = durations.short;
+      document.getElementById('dur-long').textContent = durations.long;
+    }
+
+    function updateStatsUI() {
+      document.getElementById('statCount').textContent = stats[todayKey].count;
+      document.getElementById('statMinutes').textContent = stats[todayKey].minutes + '분';
+    }
+
+    function formatMs(ms) {
+      const totalSec = Math.max(0, Math.ceil(ms / 1000));
+      const m = String(Math.floor(totalSec / 60)).padStart(2, '0');
+      const s = String(totalSec % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function updateTimerUI() {
+      timerDisplay.textContent = formatMs(remainingMs);
+      document.title = `${formatMs(remainingMs)} - 뽀모도로`;
+    }
+
+    function changeDuration(mode, delta) {
+      const minVal = mode === 'short' ? 1 : 5;
+      const next = Math.min(120, Math.max(minVal, durations[mode] + delta));
+      durations[mode] = next;
+      localStorage.setItem('pomo_durations', JSON.stringify(durations));
+      updateDurationUI();
+      if (currentMode === mode && !endTime) {
+        remainingMs = durations[mode] * 60 * 1000;
+        updateTimerUI();
+      }
+    }
+
+    document.querySelectorAll('.mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        pauseTimer();
+        currentMode = btn.dataset.mode;
+        remainingMs = durations[currentMode] * 60 * 1000;
+        updateTimerUI();
+      });
+    });
+
+    function playChimeRepeat(times = 3) {
+      initAudio();
+      for (let i = 0; i < times; i++) {
+        const startAt = audioCtx.currentTime + i * 0.72;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(587.33, startAt);
+        osc.frequency.exponentialRampToValueAtTime(880, startAt + 0.18);
+        gain.gain.setValueAtTime(0.001, startAt);
+        gain.gain.linearRampToValueAtTime(0.18, startAt + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.001, startAt + 0.55);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(startAt);
+        osc.stop(startAt + 0.58);
+      }
+    }
+
+    function pauseTimer() {
+      if (tickId) {
+        clearInterval(tickId);
+        tickId = null;
+      }
+      if (endTime) {
+        remainingMs = Math.max(0, endTime - Date.now());
+        endTime = null;
+      }
+      startPauseBtn.textContent = '시작';
+    }
+
+    function handleTimerComplete() {
+      pauseTimer();
+      playChimeRepeat(3);
+      if (currentMode === 'focus') {
+        stats[todayKey].count += 1;
+        stats[todayKey].minutes += durations.focus;
+        localStorage.setItem('pomo_stats', JSON.stringify(stats));
+        updateStatsUI();
+        const msg = '집중 시간 완료! 잠깐 쉬어가요 ☕';
+        showToast(msg);
+        sendBrowserNotification('뽀모도로 완료', msg);
+      } else {
+        const msg = '휴식 완료! 다시 집중해볼까요? 💪';
+        showToast(msg);
+        sendBrowserNotification('휴식 종료', msg);
+      }
+      remainingMs = durations[currentMode] * 60 * 1000;
+      updateTimerUI();
+    }
+
+    function tickTimer() {
+      if (!endTime) return;
+      remainingMs = endTime - Date.now();
+      if (remainingMs <= 0) {
+        remainingMs = 0;
+        updateTimerUI();
+        handleTimerComplete();
+      } else {
+        updateTimerUI();
+      }
+    }
+
+    function startTimer() {
+      if (endTime) return;
+      initAudio();
+      endTime = Date.now() + remainingMs;
+      startPauseBtn.textContent = '일시정지';
+      tickTimer();
+      tickId = setInterval(tickTimer, 250);
+    }
+
+    startPauseBtn.addEventListener('click', () => {
+      if (endTime) pauseTimer();
+      else startTimer();
+    });
+
+    resetBtn.addEventListener('click', () => {
+      pauseTimer();
+      remainingMs = durations[currentMode] * 60 * 1000;
+      updateTimerUI();
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && endTime) tickTimer();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+      if (e.code === 'Space') {
+        e.preventDefault();
+        if (endTime) pauseTimer();
+        else startTimer();
+      } else if (e.key === 'r' || e.key === 'R') {
+        pauseTimer();
+        remainingMs = durations[currentMode] * 60 * 1000;
+        updateTimerUI();
+      }
+    });
+
+    updateDurationUI();
+    updateStatsUI();
+    updateTimerUI();
+
+    // --- Web Audio API Sound Engine ---
+    let audioCtx = null;
+    const gains = {};
+    let crackleTimer = null;
+    let pencilTimer = null;
+
+    function createNoiseBuffer(type) {
+      const bufferSize = audioCtx.sampleRate * 2;
+      const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+      const data = buffer.getChannelData(0);
+      let lastOut = 0.0;
+      for (let i = 0; i < bufferSize; i++) {
+        const white = Math.random() * 2 - 1;
+        if (type === 'rain') {
+          data[i] = (lastOut + 0.08 * white) / 1.08;
+          lastOut = data[i];
+          data[i] *= 1.8;
+        } else if (type === 'library') {
+          data[i] = (lastOut + 0.02 * white) / 1.02;
+          lastOut = data[i];
+          data[i] *= 2.4;
+        } else {
+          data[i] = (lastOut + 0.015 * white) / 1.015;
+          lastOut = data[i];
+          data[i] *= 0.9;
+        }
+      }
+      return buffer;
+    }
+
+    function triggerFireCrackle() {
+      if (!audioCtx || !gains.fire) return;
+      const vol = gains.fire.gain.value;
+      if (vol > 0.005) {
+        const now = audioCtx.currentTime;
+        const isPop = Math.random() < 0.22;
+        const duration = isPop ? (0.018 + Math.random() * 0.025) : (0.005 + Math.random() * 0.012);
+        const frameCount = Math.max(1, Math.floor(audioCtx.sampleRate * duration));
+        const buf = audioCtx.createBuffer(1, frameCount, audioCtx.sampleRate);
+        const ch = buf.getChannelData(0);
+        for (let i = 0; i < frameCount; i++) {
+          const env = Math.pow(1 - i / frameCount, isPop ? 2.4 : 3.2);
+          ch[i] = (Math.random() * 2 - 1) * env;
+        }
+        const src = audioCtx.createBufferSource();
+        src.buffer = buf;
+        const bp = audioCtx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.value = isPop ? (1100 + Math.random() * 1400) : (2200 + Math.random() * 2600);
+        bp.Q.value = isPop ? 1.4 : 2.2;
+        const popGain = audioCtx.createGain();
+        const strength = isPop ? (0.7 + Math.random() * 0.6) : (0.25 + Math.random() * 0.45);
+        popGain.gain.setValueAtTime(vol * strength * 1.9, now);
+        popGain.gain.exponentialRampToValueAtTime(0.0008, now + duration);
+        src.connect(bp);
+        bp.connect(popGain);
+        popGain.connect(audioCtx.destination);
+        src.start(now);
+      }
+      const nextMs = Math.pow(Math.random(), 1.6) * 305 + 35;
+      crackleTimer = setTimeout(triggerFireCrackle, nextMs);
+    }
+
+    function triggerPencilStroke() {
+      if (!audioCtx || !gains.pencil) return;
+      const vol = gains.pencil.gain.value;
+      if (vol > 0.005) {
+        const now = audioCtx.currentTime;
+        const strokes = 1 + Math.floor(Math.random() * 3);
+        let offset = 0;
+
+        for (let s = 0; s < strokes; s++) {
+          const dur = 0.07 + Math.random() * 0.14;
+          const frames = Math.max(1, Math.floor(audioCtx.sampleRate * dur));
+          const buf = audioCtx.createBuffer(1, frames, audioCtx.sampleRate);
+          const ch = buf.getChannelData(0);
+
+          let lp = 0;
+          for (let i = 0; i < frames; i++) {
+            const t = i / frames;
+            const env = Math.sin(Math.PI * t);
+            const grain = (Math.random() * 2 - 1);
+            lp = (lp + 0.35 * grain) / 1.35;
+            const scratch = grain - lp;
+            ch[i] = (scratch * 0.8 + grain * 0.2) * env;
+          }
+
+          const src = audioCtx.createBufferSource();
+          src.buffer = buf;
+
+          const bp = audioCtx.createBiquadFilter();
+          bp.type = 'bandpass';
+          bp.frequency.value = 2600 + Math.random() * 1900;
+          bp.Q.value = 1.6;
+
+          const g = audioCtx.createGain();
+          g.gain.setValueAtTime(vol * (0.45 + Math.random() * 0.45), now + offset);
+          g.gain.exponentialRampToValueAtTime(0.001, now + offset + dur);
+
+          src.connect(bp);
+          bp.connect(g);
+          g.connect(audioCtx.destination);
+          src.start(now + offset);
+          offset += dur + 0.03 + Math.random() * 0.07;
+        }
+      }
+      const nextMs = 320 + Math.random() * 950;
+      pencilTimer = setTimeout(triggerPencilStroke, nextMs);
+    }
+
+    function initAudio() {
+      if (audioCtx) {
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        if (!crackleTimer) triggerFireCrackle();
+        if (!pencilTimer) triggerPencilStroke();
+        return;
+      }
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      ['fire', 'library', 'rain'].forEach(name => {
+        const source = audioCtx.createBufferSource();
+        source.buffer = createNoiseBuffer(name);
+        source.loop = true;
+
+        const filter = audioCtx.createBiquadFilter();
+        if (name === 'fire') { filter.type = 'lowpass'; filter.frequency.value = 240; }
+        if (name === 'library') { filter.type = 'bandpass'; filter.frequency.value = 350; filter.Q.value = 0.7; }
+        if (name === 'rain') { filter.type = 'lowpass'; filter.frequency.value = 1800; }
+
+        const gain = audioCtx.createGain();
+        gain.gain.value = 0;
+
+        source.connect(filter);
+        filter.connect(gain);
+        gain.connect(audioCtx.destination);
+        source.start();
+        gains[name] = gain;
+      });
+
+      const pencilGain = audioCtx.createGain();
+      pencilGain.gain.value = 0;
+      pencilGain.connect(audioCtx.destination);
+      gains.pencil = pencilGain;
+
+      triggerFireCrackle();
+      triggerPencilStroke();
+    }
+
+    function setVolume(name, percent) {
+      initAudio();
+      document.getElementById(`vol-${name}`).value = percent;
+      document.getElementById(`val-${name}`).textContent = percent + '%';
+      if (gains[name]) {
+        gains[name].gain.setTargetAtTime((percent / 100) * 0.45, audioCtx.currentTime, 0.05);
+      }
+    }
+
+    ['fire', 'library', 'rain', 'pencil'].forEach(name => {
+      document.getElementById(`vol-${name}`).addEventListener('input', (e) => {
+        setVolume(name, Number(e.target.value));
+      });
+    });
+
+    function applyPreset(fire, library, rain, pencil) {
+      setVolume('fire', fire);
+      setVolume('library', library);
+      setVolume('rain', rain);
+      setVolume('pencil', pencil);
+    }
+
+    document.getElementById('muteAllBtn').addEventListener('click', () => applyPreset(0, 0, 0, 0));
+  </script>
+</body>
+</html>
