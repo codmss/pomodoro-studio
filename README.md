@@ -17,4 +17,4 @@
 - Vanilla JavaScript (Web Audio API, localStorage, Notification API)
 
 ## 실행 방법
-`pomodoro_sound_app.html` 파일을 다운로드한 뒤 브라우저에서 바로 열거나 GitHub Pages로 배포하여 사용합니다.
+`index.html` 파일을 다운로드한 뒤 브라우저에서 바로 열거나 GitHub Pages로 배포하여 사용합니다.
