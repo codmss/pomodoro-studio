@@ -198,7 +198,7 @@
 
     .dial-time {
       fill: var(--text);
-      font-size: 36px;
+      font-size: 38px;
       font-weight: 800;
       text-anchor: middle;
       dominant-baseline: central;
@@ -208,11 +208,11 @@
 
     .dial-sub {
       fill: var(--muted);
-      font-size: 11.5px;
+      font-size: 12px;
       font-weight: 700;
       text-anchor: middle;
       dominant-baseline: central;
-      letter-spacing: 0.4px;
+      letter-spacing: 0.6px;
     }
 
     .timer-controls {
@@ -432,9 +432,8 @@
             <path class="dial-sector" id="dialSector" d="" />
             <g id="dialTicks"></g>
             <circle class="dial-center-plate" cx="160" cy="160" r="62" />
-            <text class="dial-sub" id="dialModeLabel" x="160" y="133">FOCUS</text>
-            <text class="dial-time" id="timerDisplay" x="160" y="164">25:00</text>
-            <text class="dial-sub" id="dialScaleLabel" x="160" y="194">60분 눈금 기준</text>
+            <text class="dial-sub" id="dialModeLabel" x="160" y="138">FOCUS</text>
+            <text class="dial-time" id="timerDisplay" x="160" y="170">25:00</text>
           </svg>
         </div>
 
@@ -578,7 +577,6 @@
         return;
       }
 
-      // 0분(12시)에서 시계방향(sweep-flag = 1)으로 남은 시간만큼 채움
       const sweepDeg = (remainingMinutes / 60) * 360;
       const start = polarToCartesian(cx, cy, r, 0);
       const end = polarToCartesian(cx, cy, r, sweepDeg);
@@ -671,7 +669,6 @@
 
     const timerDisplay = document.getElementById('timerDisplay');
     const dialModeLabel = document.getElementById('dialModeLabel');
-    const dialScaleLabel = document.getElementById('dialScaleLabel');
     const startPauseBtn = document.getElementById('startPauseBtn');
     const resetBtn = document.getElementById('resetBtn');
 
@@ -697,7 +694,6 @@
       const formatted = formatMs(remainingMs);
       timerDisplay.textContent = formatted;
       dialModeLabel.textContent = MODE_LABELS[currentMode];
-      dialScaleLabel.textContent = durations[currentMode] > 60 ? '최대 60분 표시' : '60분 눈금 기준';
       updateDialSector(remainingMs);
       document.title = `${formatted} - 뽀모도로`;
     }
