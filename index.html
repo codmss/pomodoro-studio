@@ -138,7 +138,6 @@
       color: #fff;
     }
 
-    /* Circular Time Timer Dial */
     .dial-wrap {
       display: flex;
       justify-content: center;
@@ -165,7 +164,7 @@
 
     .dial-sector {
       fill: var(--accent);
-      opacity: 0.88;
+      opacity: 0.92;
       transition: opacity 0.2s;
     }
 
@@ -194,7 +193,7 @@
       fill: var(--card);
       stroke: var(--border);
       stroke-width: 2;
-      opacity: 0.96;
+      opacity: 0.98;
     }
 
     .dial-time {
@@ -435,7 +434,7 @@
             <circle class="dial-center-plate" cx="160" cy="160" r="62" />
             <text class="dial-sub" id="dialModeLabel" x="160" y="133">FOCUS</text>
             <text class="dial-time" id="timerDisplay" x="160" y="164">25:00</text>
-            <text class="dial-sub" id="dialScaleLabel" x="160" y="194">60분 기준</text>
+            <text class="dial-sub" id="dialScaleLabel" x="160" y="194">60분 눈금 기준</text>
           </svg>
         </div>
 
@@ -515,7 +514,7 @@
 
         <div class="note">
           단축키: <strong>Space</strong> 시작/일시정지 · <strong>R</strong> 초기화<br />
-          원형 섹터는 60분 눈금 기준 남은 시간에 맞춰 실시간으로 줄어듭니다.
+          원형 섹터는 0분(12시)에서 시계방향으로 남은 시간만큼 표시됩니다.
         </div>
       </section>
     </div>
@@ -527,15 +526,10 @@
     // --- Dial Ticks (0, 5, 10 ... 55) ---
     (function buildDialTicks() {
       const g = document.getElementById('dialTicks');
-      const cx = 160, cy = 160, rOuter = 144, rLabel = 131;
+      const cx = 160, cy = 160, rLabel = 131;
       for (let m = 0; m < 60; m++) {
         const angle = (m / 60) * Math.PI * 2 - Math.PI / 2;
         const isMajor = m % 5 === 0;
-        const rInner = isMajor ? 120 : 114;
-        const x1 = cx + Math.cos(angle) * rInner;
-        const y1 = cy + Math.sin(angle) * rInner;
-        const x2 = cx + Math.cos(angle) * (isMajor ? rOuter - 22 : 118);
-        const y2 = cy + Math.sin(angle) * (isMajor ? rOuter - 22 : 118);
 
         const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
         line.setAttribute('x1', (cx + Math.cos(angle) * 118).toFixed(2));
@@ -584,16 +578,16 @@
         return;
       }
 
-      // 12시(0)에서 시계 반대방향으로 줄어드는 타임타이머 스타일 섹터
+      // 0분(12시)에서 시계방향(sweep-flag = 1)으로 남은 시간만큼 채움
       const sweepDeg = (remainingMinutes / 60) * 360;
       const start = polarToCartesian(cx, cy, r, 0);
-      const end = polarToCartesian(cx, cy, r, -sweepDeg);
+      const end = polarToCartesian(cx, cy, r, sweepDeg);
       const largeArc = sweepDeg > 180 ? 1 : 0;
 
       const d = [
         `M ${cx} ${cy}`,
         `L ${start.x.toFixed(2)} ${start.y.toFixed(2)}`,
-        `A ${r} ${r} 0 ${largeArc} 0 ${end.x.toFixed(2)} ${end.y.toFixed(2)}`,
+        `A ${r} ${r} 0 ${largeArc} 1 ${end.x.toFixed(2)} ${end.y.toFixed(2)}`,
         'Z'
       ].join(' ');
       sectorEl.setAttribute('d', d);
